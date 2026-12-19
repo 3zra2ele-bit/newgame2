@@ -1,0 +1,45 @@
+BLUE THURSDAY / GODOT BLENDER MERGE
+Date: 2026-12-18
+
+Imported scene:
+assets/3d/blue_thursday_apartment.glb
+
+Modified:
+scripts/apartment_generator.gd
+scripts/pc_mystery_system.gd
+
+Preserved:
+- Existing first-person controller, audio manager, HUD, post-process, terminal UI, mystery pages and endings.
+- Existing project.godot and main scene.
+- Procedural fallback if the GLB fails to load.
+
+Integration:
+- Blender environment instantiated in the main apartment.
+- Added simplified static collisions for floor, walls and large furniture.
+- Bound the Blender front, bedroom and bathroom doors to interactive AnimatableBody3D collision.
+- Bound the CRT glass mesh to the existing SubViewport terminal.
+- Added PC interaction collider.
+- Repositioned the mystery seating/camera positions and apartment clues.
+- Hid the seated Tim body meshes for first-person gameplay, retaining the chair.
+- Added Godot practical lights and aligned room/audio zones.
+
+Backups:
+scripts/apartment_generator.gd.pre_blender_merge_20261218.bak
+scripts/pc_mystery_system.gd.pre_blender_merge_20261218.bak
+
+Note:
+A Godot runtime/editor executable was not available to this integration process, so the project still needs a final import/run verification in the Godot editor.
+
+Final integration refinements:
+- Added collision surfaces for both kitchen countertop runs.
+- Matched initial door-hinge rotations to the Blender set's ajar poses.
+- Moved the PC interaction collider flush to the CRT glass face.
+- Confirmed audio_horror_manager.gd has an explicit String type on the WAV path variable.
+
+Godot 4.8 validation (2026-12-18):
+- Imported blue_thursday_apartment.glb successfully in a clean validation copy.
+- Loaded res://scenes/main_apartment.tscn and all referenced scripts/resources.
+- Ran the main scene headless for 12 frames; process exit code 0.
+- Corrected a PSX shader comment from # to // after the first test exposed a shader tokenizer error.
+- Final 12-frame check produced no shader/GDScript errors.
+- The validation was performed on a temporary copy, not the live editor window. Final visual/gameplay QA in the open Godot editor remains recommended.
