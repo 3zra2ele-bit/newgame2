@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/crt_computer_controller.gd" id="1_controller"]
+[ext_resource type="Script" path="res://scripts/retro_os_login.gd" id="2_login"]
+
+[node name="PCTerminal" type="Node3D"]
+
+[node name="ScreenViewport" type="SubViewport" parent="."]
+size = Vector2i(480, 360)
+render_target_update_mode = 4
+
+[node name="TerminalUI" type="Control" parent="ScreenViewport"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CRTComputerController" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("1_controller")
+
+[node name="RetroOSLogin" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("2_login")
