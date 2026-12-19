@@ -86,7 +86,7 @@ func configure(apartment_node: Node, player_node: PlayerController, terminal_nod
 	right_dir = Vector3.UP.cross(front_dir).normalized()
 
 	# Fallback seat values are based on the same measured frame (used only if the controller is absent).
-	var fallback_camera_position := monitor_center + front_dir * 0.68 + Vector3.UP * -0.025
+	var fallback_camera_position := monitor_center + front_dir * 0.66 + Vector3.UP * -0.025
 	_seat_position = Vector3(fallback_camera_position.x, 0.03, fallback_camera_position.z)
 	_seated_camera_local_y = fallback_camera_position.y - 0.03
 	_screen_position = monitor_center + Vector3(0.0, -0.04, 0.0)

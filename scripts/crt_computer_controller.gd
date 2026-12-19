@@ -1,9 +1,9 @@
 extends Node
 class_name CRTComputerController
 
-@export_range(0.55, 0.75, 0.01) var seated_distance: float = 0.68
+@export_range(0.55, 0.75, 0.01) var seated_distance: float = 0.66
 @export_range(-0.15, 0.15, 0.005) var seated_height_offset: float = -0.025
-@export_range(70.0, 110.0, 1.0) var seated_fov: float = 90.0
+@export_range(70.0, 110.0, 0.5) var seated_fov: float = 83.5
 @export var seated_player_floor_y: float = 0.03
 
 var _player: PlayerController

@@ -1,0 +1,30 @@
+extends CanvasLayer
+
+var _material: ShaderMaterial
+var _scanlines_enabled: bool = true
+
+func _ready() -> void:
+	layer = 100
+	var screen := ColorRect.new()
+	screen.name = "PSXColorPass"
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_material = ShaderMaterial.new()
+	_material.shader = load("res://shaders/psx_crt_dither.gdshader") as Shader
+	_material.set_shader_parameter("internal_resolution", Vector2(640.0, 480.0))
+	_material.set_shader_parameter("scanlines_enabled", _scanlines_enabled)
+	screen.material = _material
+	add_child(screen)
+
+func set_panic(amount: float) -> void:
+	if _material != null:
+		_material.set_shader_parameter("panic", clampf(amount, 0.0, 1.0))
+
+func toggle_scanlines() -> bool:
+	_scanlines_enabled = not _scanlines_enabled
+	if _material != null:
+		_material.set_shader_parameter("scanlines_enabled", _scanlines_enabled)
+	return _scanlines_enabled
+
+func are_scanlines_enabled() -> bool:
+	return _scanlines_enabled
