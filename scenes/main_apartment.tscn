@@ -1,10 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://c54p5xtl2f4yq"]
 
-[ext_resource type="Script" path="res://scripts/apartment_generator.gd" id="1_generator"]
-[ext_resource type="Script" path="res://scripts/psx_post_process.gd" id="2_post"]
+[ext_resource type="Script" uid="uid://da38kc0kw5w70" path="res://scripts/apartment_generator.gd" id="1_generator"]
+[ext_resource type="Script" uid="uid://dtlfbpbboq1mr" path="res://scripts/psx_post_process.gd" id="2_post"]
 
-[node name="BlueThursdayApartment" type="Node3D"]
+[node name="BlueThursdayApartment" type="Node3D" unique_id=1011902916]
 script = ExtResource("1_generator")
 
-[node name="PSXPostProcess" type="CanvasLayer" parent="."]
+[node name="PSXPostProcess" type="CanvasLayer" parent="." unique_id=385212582]
 script = ExtResource("2_post")
