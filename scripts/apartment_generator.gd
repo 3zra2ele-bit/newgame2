@@ -7,10 +7,19 @@ const MYSTERY_SCRIPT = preload("res://scripts/pc_mystery_system.gd")
 const TERMINAL_SCENE = preload("res://scenes/pc_terminal.tscn")
 const CRT_FLICKER_SCRIPT = preload("res://scripts/crt_monitor_flicker.gd")
 const TARIQ_CLUE_SCRIPT = preload("res://scripts/tariq_clue.gd")
+const HIDING_SPOT_SCRIPT = preload("res://scripts/hiding_spot.gd")
+const THREAT_DIRECTOR_SCRIPT = preload("res://scripts/threat_director.gd")
 
 var player: PlayerController
 var audio_manager: AudioHorrorManager
 var mystery: PCMysterySystem
+var threat_director: ThreatDirector
+var hiding_spots: Array[HidingSpot] = []
+var game_light: float = 72.0
+var game_disk: float = 100.0
+var game_trust: float = 35.0
+var game_clock_seconds: float = 3.0 * 3600.0 + 12.0 * 60.0
+var game_fear: float = 8.0
 var tariq_clue: TariqClue
 var has_found_tariq_clue: bool = false
 @export var tariq_clue_password: String = "1998"
@@ -49,9 +58,11 @@ func _ready() -> void:
 	_build_world_environment()
 	_build_blender_apartment()
 	_build_player()
+	_build_hiding_spots()
 	_create_tariq_clue()
 	_build_psx_apartment_lights()
 	_build_audio()
+	_build_threat_director()
 	_start_ambience()
 	_build_terminal()
 	_create_pc_interactable()
@@ -64,9 +75,22 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _pause_open:
+		game_clock_seconds = minf(5.0 * 3600.0, game_clock_seconds + delta)
 	_update_hud(delta)
+	if threat_director != null:
+		threat_director.crt_brightness = _get_crt_screen_brightness()
 	if not _pause_open and (player == null or not player.external_ui_active) and (mystery == null or not mystery.active):
 		_update_scary_events(delta)
+
+func _get_crt_screen_brightness() -> float:
+	if mystery == null or not mystery.active:
+		return 0.18
+	match mystery.current_page:
+		"HOME": return 1.0
+		"DECRYPT": return 0.92
+		"LOGS", "VOICE", "MAIL": return 0.78
+		_: return 0.58
 
 func _build_psx_apartment_lights() -> void:
 	# Existing kitchen practical.
@@ -758,6 +782,91 @@ func _create_notes() -> void:
 	_create_note("KitchenNote", "kitchen_note", Vector3(2.05, 0.93, -6.05), "DELIVERY SLIP\\n\\nBLUE THURSDAY is the dead-drop phrase. Do not connect the tower to the network after the second boot.")
 	_create_note("BathroomNote", "bathroom_note", Vector3(5.42, 0.055, -6.28), "PENCIL SCRATCH\\n\\nM-13 / SECOND BOOT / 00:13. They do not track the buyer. They track the tower's beacon.")
 
+func _build_hiding_spots() -> void:
+	var spot_root := Node3D.new()
+	spot_root.name = "HidingSpots"
+	add_child(spot_root)
+	var imported_layout := _blender_set != null
+
+
+	var table := HIDING_SPOT_SCRIPT.new() as HidingSpot
+	table.name = "SPOT_TABLE"
+	table.spot_id = &"SPOT_TABLE"
+	table.spot_label = "Under the coffee table"
+	table.spot_kind = &"table"
+	table.position = Vector3(2.20, 0.02, -2.10) if imported_layout else Vector3(-3.55, 0.02, -0.15)
+	table.entry_offset = Vector3(0.0, 0.93, 0.78)
+	table.peek_offset = Vector3(0.0, 0.48, 0.58)
+	table.hidden_camera_height = 0.28
+	table.noise_quiet_entry = 0.13
+	table.noise_quick_entry = 0.34
+	table.noise_quiet_exit = 0.17
+	table.noise_quick_exit = 0.43
+	table.radius_quiet_entry = 1.6
+	table.radius_quick_entry = 3.2
+	table.radius_quiet_exit = 2.0
+	table.radius_quick_exit = 4.0
+	table.quiet_entry_time = 1.08
+	table.quick_entry_time = 0.45
+	table.quiet_exit_time = 1.08
+	table.quick_exit_time = 0.50
+	table.cover_duration = 0.31
+	table.closed_aperture = 0.12
+	table.crt_visibility_factor = 0.72
+	spot_root.add_child(table)
+	hiding_spots = [table]
+
+func _build_threat_director() -> void:
+	threat_director = THREAT_DIRECTOR_SCRIPT.new() as ThreatDirector
+	threat_director.name = "ThreatDirector"
+	add_child(threat_director)
+	if player != null and player.hide_component != null:
+		threat_director.configure(player, player.hide_component as HideComponent, hiding_spots)
+		player.hide_component.connect("state_changed", _on_hide_component_state_changed)
+	GameEventBus.threat_cue.connect(_on_threat_cue)
+	GameEventBus.threat_all_clear.connect(_on_threat_all_clear)
+	GameEventBus.discovery_committed.connect(_on_discovery_committed)
+	GameEventBus.fear_changed.connect(_on_fear_changed)
+	threat_director.global_light = game_light
+
+func _on_hide_component_state_changed(_old_state: StringName, new_state: StringName, spot_id: StringName) -> void:
+	if audio_manager != null:
+		var hidden := new_state == &"hidden" or new_state == &"peeking"
+		var cutoff := 900.0
+		if spot_id == &"SPOT_TABLE":
+			cutoff = 1400.0
+		audio_manager.set_hidden_listening(hidden, cutoff)
+	if new_state == &"hidden":
+		_show_message("Q PEEK   SPACE HOLD BREATH   C SHIFT   E EXIT")
+	elif new_state == &"discovered":
+		_show_message("The chair is no longer where you left it.")
+
+func _on_threat_cue(tier: int, world_position: Vector3) -> void:
+	if audio_manager == null:
+		return
+	var sound := "footstep" if tier < 4 else "door_creak"
+	var pitch := 1.08 - float(tier) * 0.045
+	audio_manager.play_at(sound, world_position, false, pitch)
+
+func _on_threat_all_clear() -> void:
+	if audio_manager != null:
+		audio_manager.play_at("door_creak", _front_door_position, true, 1.04)
+
+func _on_fear_changed(value: float) -> void:
+	game_fear = clampf(value, 0.0, 100.0)
+	_stress = game_fear / 100.0
+
+func _on_discovery_committed(_spot_id: StringName, _fill: float, _chapter: int) -> void:
+	game_disk = maxf(0.0, game_disk - 3.0)
+	game_trust = maxf(0.0, game_trust - 3.0)
+	game_light = maxf(0.0, game_light - 5.0)
+	game_clock_seconds = minf(5.0 * 3600.0, game_clock_seconds + 60.0)
+	if threat_director != null:
+		threat_director.global_light = game_light
+	if _bulb_light != null:
+		_bulb_light.light_energy = 1.45 * game_light / 72.0
+	_show_message("DISK %03d%%   TRUST %03d" % [roundi(game_disk), roundi(game_trust)])
+
 func _build_player() -> void:
 	player = PLAYER_SCRIPT.new() as PlayerController
 	player.name = "Player"
@@ -1196,6 +1305,8 @@ func _on_interaction_requested(target: Object) -> void:
 	var node := target as Node
 	var kind := str(node.get_meta("kind", ""))
 	match kind:
+		"hide_spot":
+			pass
 		"door":
 			_toggle_door(node as StaticBody3D)
 		"note":
@@ -1245,6 +1356,7 @@ func _read_note(note: Node) -> void:
 func on_terminal_page_read(page_name: String) -> void:
 	if page_name == "LOGS" or page_name == "VOICE":
 		_stress = minf(1.0, _stress + 0.17)
+		GameEventBus.room_event_started.emit(StringName("union10_" + page_name.to_lower()), player.global_position, 0.18, 4.0)
 		if audio_manager != null:
 			audio_manager.play_at("keyboard", player.global_position, false)
 
@@ -1263,6 +1375,9 @@ func _on_footstep_requested(position: Vector3) -> void:
 		_:
 			room_pitch = 0.98
 	audio_manager.play_at("footstep", position, false, room_pitch)
+	var intensity := 0.14 if player != null and player.is_crouching() else 0.24
+	var radius := 2.2 if player != null and player.is_crouching() else 3.2
+	GameEventBus.player_noise_emitted.emit(position, &"footstep", intensity, radius, &"")
 
 func _room_for(position: Vector3) -> String:
 	# Room zones follow the imported Blender plan: kitchen left, corridor center,
@@ -1307,6 +1422,7 @@ func _trigger_knock() -> void:
 		audio_manager.play_heartbeat(player.global_position)
 	_stress = 1.0
 	_show_message("Three slow knocks. Nobody should know you are home.")
+	GameEventBus.room_event_started.emit(&"front_door_knock", _front_door_position, 0.75, 8.0)
 	if _bulb_light != null:
 		var tween := create_tween()
 		tween.tween_property(_bulb_light, "light_energy", 0.12, 0.08)
@@ -1323,6 +1439,7 @@ func _trigger_object_fall() -> void:
 			audio_manager.play_at("object_fall", _falling_mug.global_position, _is_occluded(_falling_mug.global_position))
 	_stress = 0.92
 	_show_message("A mug crashes in the kitchen. The sound arrives a moment late.")
+	GameEventBus.room_event_started.emit(&"kitchen_object_fall", _falling_mug.global_position if _falling_mug != null else _fridge_position, 0.82, 7.0)
 	if _window_light != null:
 		_window_light.light_energy = 0.1
 		var tween := create_tween()
@@ -1345,7 +1462,14 @@ func _update_hud(delta: float) -> void:
 	var prompt := ""
 	if not player.external_ui_active and (mystery == null or not mystery.active):
 		target = player.get_look_target()
-	if target is Node:
+	var hide_state := StringName("exposed")
+	if player.hide_component != null:
+		hide_state = StringName(player.hide_component.call("state_name"))
+	if hide_state == &"hidden" or hide_state == &"peeking":
+		prompt = "Q PEEK   SPACE HOLD BREATH   C SHIFT   E EXIT"
+	elif hide_state == &"entering" or hide_state == &"exiting":
+		prompt = ""
+	elif target is Node:
 		var node := target as Node
 		var kind := str(node.get_meta("kind", ""))
 		match kind:
@@ -1357,6 +1481,9 @@ func _update_hud(delta: float) -> void:
 				prompt = "[E] READ TARIQ'S NOTE"
 			"pc":
 				prompt = "[E] SIT AT THE COMPUTER"
+			"hide_spot":
+				var spot := node.get_meta("hiding_spot") as HidingSpot
+				prompt = "[E] QUICK HIDE   HOLD E FOR QUIET ENTRY" if spot != null and spot.can_enter(player) else "[E] MOVE CLOSER TO HIDE"
 			"prop":
 				if bool(node.get_meta("fallen", false)):
 					prompt = "[E] INSPECT OBJECT"
@@ -1402,7 +1529,7 @@ func _resume_game() -> void:
 	_pause_open = false
 	_pause_layer.visible = false
 	if player != null:
-		player.controls_enabled = true
+		player.controls_enabled = player.hide_component == null or not bool(player.hide_component.call("is_control_locked"))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _toggle_scanlines() -> void:
@@ -1414,3 +1541,4 @@ func _toggle_audio() -> void:
 	if audio_manager != null:
 		_audio_muted = bool(audio_manager.toggle_mute())
 		_show_message("Master audio: %s" % ("MUTED" if _audio_muted else "ON"))
+
