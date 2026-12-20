@@ -40,8 +40,12 @@ vec2 barrel(vec2 p, float amount) {
 }
 
 void fragment() {
+    // The imported CRT glass presents its horizontal UV axis reversed.
+    // Correct that at the material boundary so the diegetic screen reads normally.
+    vec2 screen_uv = vec2(1.0 - UV.x, UV.y);
+
     // 1. Gentle barrel curvature at the glass edges.
-    vec2 uv = barrel(UV, barrel_curvature);
+    vec2 uv = barrel(screen_uv, barrel_curvature);
 
     // Pixels warped outside the panel read as the dark inner bezel (no stretched edges).
     vec2 in_bounds = step(vec2(0.0), uv) * step(uv, vec2(1.0));
