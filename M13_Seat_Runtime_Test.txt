@@ -1,0 +1,14 @@
+Seated M-13 runtime test
+Exit: 0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PSX SHADED MATERIALS: 463 surfaces on 431 meshes
+Blender apartment collision meshes: 18
+Apartment safety floor collider: active (7.72m x 7.32m)
+SEATED:true OVERLAY:true RECT:[P: (142.4905, 17.06523), S: (195.019, 147.6826)] PSX:false MOUSE:0
+EXIT:false OVERLAY:false PSX:true MOUSE:0 TERMINAL:false
+
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

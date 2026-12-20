@@ -1,0 +1,7 @@
+Syntax correction and standalone script parse
+Exit: 1
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+
+ERROR: Can't load the script "res://scripts/pc_mystery_system.gd" as it doesn't inherit from SceneTree or MainLoop.
+   at: start (main/main.cpp:4428)

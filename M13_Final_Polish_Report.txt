@@ -1,0 +1,2 @@
+Final polish
+Background set to exact #0e141a. Player exit tween inspected; terminal_mode and controls restore after tween, with Input.MOUSE_MODE_CAPTURED requested in completion callback.

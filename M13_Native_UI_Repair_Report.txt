@@ -1,0 +1,7 @@
+M-13 CRT native overlay patch
+
+Modified scripts: pc_mystery_system.gd, crt_computer_controller.gd, player_controller.gd, retro_os_login.gd
+Backup suffix: .bak_m13_native_20261219_071859
+Native UI: duplicate Control tree on CanvasLayer 50; 4 front-glass corners projected with Camera3D.unproject_position; logical content kept at 1280x960 and scaled to the glass Rect2.
+Input: removed SubViewport.push_input forwarding; native Control receives pointer and keyboard input.
+Login: replaced the fixed Windows dialog with a responsive M-13 access gate preserving the 1998 clue password.

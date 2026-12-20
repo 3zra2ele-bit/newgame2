@@ -1,0 +1,8 @@
+Godot main-scene runtime smoke test
+Exit: 0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PSX SHADED MATERIALS: 463 surfaces on 431 meshes
+Blender apartment collision meshes: 18
+Apartment safety floor collider: active (7.72m x 7.32m)
+

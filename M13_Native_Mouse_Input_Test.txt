@@ -1,0 +1,9 @@
+M-13 native root viewport pointer test
+Exit: 0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PSX SHADED MATERIALS: 463 surfaces on 431 meshes
+Blender apartment collision meshes: 18
+Apartment safety floor collider: active (7.72m x 7.32m)
+MOUSE_NATIVE_PAGE:HOME HOVERED:false RECT:[P: (145.233, 19.52661), S: (9.141514, 5.845768)] POSITION:(149.8037, 22.44949)
+

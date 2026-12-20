@@ -1,0 +1,12 @@
+M-13 final validation
+Editor exit: 0
+Escape runtime exit: 0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PSX SHADED MATERIALS: 463 surfaces on 431 meshes
+Blender apartment collision meshes: 18
+Apartment safety floor collider: active (7.72m x 7.32m)
+ESC_EXIT:true OVERLAY_HIDDEN:true PSX_RESTORED:true TERMINAL_RELEASED:true
+
+
+Static checks: {'no_subviewport_push_input': True, 'uses_camera_projection': True, 'native_canvas_layer_50': True, 'modern_login_gate': True, 'backup_files': True}
